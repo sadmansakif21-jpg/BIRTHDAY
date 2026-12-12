@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Birthday Surprise</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap');
+    :root { --paper:#fffaf7; --lavender:#9c83bd; --ink:#42384b; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; display:grid; place-items:center; overflow-x:hidden;
+      background:radial-gradient(circle at 50% 38%,#fff 0,var(--paper) 62%,#f8eff4 100%);
+      color:var(--ink); font-family:'DM Sans',sans-serif; }
+    .birthday-card { width:min(92vw,560px); min-height:620px; padding:62px 24px 48px; text-align:center; position:relative; z-index:1; animation:appear 1s ease both; }
+    .greeting { margin:0 0 24px; font:500 clamp(29px,6vw,40px) 'Playfair Display',serif; letter-spacing:-.7px; }
+    .greeting em { color:var(--lavender); }
+    .cake-scene { width:210px; height:190px; margin:0 auto 4px; position:relative; animation:float 3s ease-in-out infinite; }
+    .cake { position:absolute; width:132px; height:73px; left:39px; top:75px; border-radius:13px 13px 20px 20px; background:linear-gradient(90deg,#e9b58d,#f7d3b3 48%,#e8b18d); box-shadow:inset 0 -9px #d99d7d,0 9px 16px #b68b8b25; }
+    .icing { position:absolute; height:22px; top:-5px; left:-2px; right:-2px; border-radius:50%; background:#fff0df; border-bottom:4px dotted #d9a17e; }
+    .cake-decoration { position:absolute; left:15px; right:15px; top:29px; height:5px; border-top:3px dotted #fff0df; }
+    .cake-bottom { position:absolute; height:13px; bottom:0; left:0; right:0; border-radius:0 0 18px 18px; background:#d9977f; }
+    .cake-stand { position:absolute; width:164px; height:13px; left:23px; top:150px; border-radius:50%; background:#c9b4df; box-shadow:0 5px 0 #a58cbe; }
+    .candle { position:absolute; width:10px; height:39px; top:38px; left:100px; border-radius:4px 4px 1px 1px; background:repeating-linear-gradient(135deg,#fff 0 5px,#d5b8e6 5px 9px); }
+    .flame { position:absolute; width:13px; height:19px; left:-1.5px; top:-19px; border-radius:60% 40% 60% 40%; transform:rotate(45deg); background:#ffc96d; box-shadow:0 0 17px #ffc96d99; animation:flicker .8s ease-in-out infinite alternate; }
+    .spark { position:absolute; color:#b59bce; } .spark-one { top:65px; left:20px; font-size:22px; } .spark-two { top:45px; right:20px; font-size:25px; }
+    h1 { margin:7px 0; font:600 35px 'Playfair Display',serif; color:#665078; }
+    .subtitle { margin:0; color:#9b8f9f; font-size:14px; }
+    .letter-button { margin-top:34px; border:1px solid #e5d8e9; border-radius:18px; background:#fff; color:#705b84; padding:13px 22px; display:inline-flex; align-items:center; gap:13px; font:600 14px 'DM Sans',sans-serif; cursor:pointer; box-shadow:0 8px 24px #8d6e9c16; transition:transform .2s,box-shadow .2s; }
+    .letter-button:hover { transform:translateY(-3px); box-shadow:0 12px 28px #8d6e9c25; }
+    .envelope { width:31px; height:23px; position:relative; display:inline-block; border-radius:4px; background:#e8d9ef; overflow:hidden; }
+    .envelope:before,.envelope:after { content:''; position:absolute; bottom:-9px; width:22px; height:22px; background:#d6c2e3; transform:rotate(45deg); }
+    .envelope:before { left:-11px; } .envelope:after { right:-11px; }
+    .envelope-flap { position:absolute; top:-10px; left:5px; width:21px; height:21px; background:#f2e8f5; transform:rotate(45deg); }
+    .envelope-heart { position:absolute; z-index:2; top:7px; left:11px; font-size:10px; color:#b77e9a; }
+    .modal { position:fixed; inset:0; z-index:5; display:grid; place-items:center; padding:20px; background:#35283d88; backdrop-filter:blur(5px); animation:fadeIn .25s ease both; }
+    .modal[hidden] { display:none; }
+    .letter { width:min(100%,470px); max-height:88vh; overflow-y:auto; position:relative; padding:42px 36px 38px; text-align:center; border:1px solid #eadde8; border-radius:7px; background:repeating-linear-gradient(#fffdfb 0 34px,#f2e9ef 35px 36px); box-shadow:0 22px 70px #20152955; animation:letterIn .4s cubic-bezier(.2,.8,.2,1) both; }
+    .close-button { position:absolute; top:9px; right:14px; border:0; background:transparent; color:#9a849e; font-size:28px; cursor:pointer; }
+    .letter-icon { font-size:28px; color:#b38bb9; } .letter-kicker { margin:8px 0 5px; color:#a18da4; font-size:12px; letter-spacing:2px; text-transform:uppercase; }
+    .letter h2 { margin:0; color:#765c88; font:600 30px 'Playfair Display',serif; }
+    .divider { color:#d99eae; margin:12px 0 18px; }
+    .letter p:not(.letter-kicker) { font:15px/1.85 'Playfair Display',serif; color:#5c5060; }
+    .letter .signoff { color:#9b729d; font-style:italic; margin-top:22px; }
+    .confetti { position:fixed; inset:0; pointer-events:none; opacity:.5; background-image:radial-gradient(#c4a9d7 1.5px,transparent 2px),radial-gradient(#e8b8ae 1.5px,transparent 2px),radial-gradient(#e8d49d 1.5px,transparent 2px); background-size:83px 91px,117px 123px,151px 137px; background-position:5px 10px,40px 55px,80px 20px; animation:confettiDrift 16s linear infinite; }
+    @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+    @keyframes flicker { from{transform:rotate(40deg) scale(.92)} to{transform:rotate(50deg) scale(1.08)} }
+    @keyframes appear { from{opacity:0;transform:translateY(18px)} to{opacity:1;transform:translateY(0)} }
+    @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+    @keyframes letterIn { from{opacity:0;transform:translateY(24px) scale(.97)} to{opacity:1;transform:translateY(0) scale(1)} }
+    @keyframes confettiDrift { to{background-position:5px 500px,40px 555px,80px 520px} }
+    @media(max-width:480px) { .birthday-card{min-height:570px;padding-top:54px} .letter{padding:38px 23px 28px} }
+  </style>
+</head>
+<body>
+  <div class="confetti" aria-hidden="true"></div>
+  <main class="birthday-card">
+    <p class="greeting">Happy <em>Birthday!</em></p>
+    <div class="cake-scene" aria-label="A birthday cake with a candle">
+      <div class="cake-stand"></div>
+      <div class="cake"><div class="icing"></div><div class="cake-decoration"></div><div class="cake-bottom"></div></div>
+      <div class="candle"><span class="flame"></span></div>
+      <span class="spark spark-one">✦</span><span class="spark spark-two">✧</span>
+    </div>
+    <h1>To You</h1>
+    <p class="subtitle">A little Birthday surprise</p>
+    <button class="letter-button" id="openLetter" aria-haspopup="dialog">
+      <span class="envelope" aria-hidden="true"><span class="envelope-flap"></span><span class="envelope-heart">♥</span></span>
+      <span>Open your letter</span>
+    </button>
+  </main>
+
+  <div class="modal" id="letterModal" role="dialog" aria-modal="true" aria-labelledby="letterTitle" hidden>
+    <div class="letter" role="document">
+      <button class="close-button" id="closeLetter" aria-label="Close letter">×</button>
+      <div class="letter-icon">✉</div>
+      <p class="letter-kicker">A little note for you</p>
+      <h2 id="letterTitle">Happy Birthday!</h2>
+      <div class="divider">♥</div>
+      <p>Wishing you the happiest birthday!</p>
+      <p>May your days always be filled with happiness, peace, and beautiful moments. Keep smiling, keep shining, and may you always find something wonderful to look forward to.</p>
+      <p>I hope life brings you the very best, today and always. May all your dreams come closer and may you always have reasons to smile.</p>
+      <p class="signoff">Stay happy and blessed, always. ♡</p>
+    </div>
+  </div>
+
+  <script>
+    const openButton = document.getElementById('openLetter');
+    const closeButton = document.getElementById('closeLetter');
+    const modal = document.getElementById('letterModal');
+
+    function openLetter() {
+      modal.hidden = false;
+      closeButton.focus();
+    }
+    function closeLetter() {
+      modal.hidden = true;
+      openButton.focus();
+    }
+    openButton.addEventListener('click', openLetter);
+    closeButton.addEventListener('click', closeLetter);
+    modal.addEventListener('click', (event) => {
+      if (event.target === modal) closeLetter();
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !modal.hidden) closeLetter();
+    });
+  </script>
+</body>
+</html>
